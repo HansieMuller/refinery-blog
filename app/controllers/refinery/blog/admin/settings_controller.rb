@@ -13,8 +13,11 @@ module Refinery
             unless request.xhr? or from_dialog?
               redirect_back_or_default(refinery.blog_admin_posts_path)
             else
-              render :text => "<script type='text/javascript'>parent.window.location = '#{refinery.blog_admin_posts_path}';</script>",
-                     :layout => false
+              destination = refinery.blog_admin_posts_path
+              # Preserve the existing dialog redirect with an app path escaped for JavaScript.
+              script = helpers.javascript_tag("parent.window.location = #{destination.to_json}")
+
+              render html: script, layout: false
             end
           end
         end

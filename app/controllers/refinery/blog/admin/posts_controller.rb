@@ -53,13 +53,17 @@ module Refinery
                 redirect_back_or_default(refinery.blog_admin_posts_path)
               else
                 unless request.xhr?
-                  redirect_to :back
+                  redirect_back(fallback_location: refinery.blog_admin_posts_path)
                 else
                   render "/shared/message"
                 end
               end
             else
-              render :text => "<script>parent.window.location = '#{refinery.blog_admin_posts_url}';</script>"
+              destination = refinery.blog_admin_posts_path
+              # Preserve the existing dialog redirect with an app path escaped for JavaScript.
+              script = helpers.javascript_tag("parent.window.location = #{destination.to_json}")
+
+              render html: script, layout: false
             end
           else
             unless request.xhr?
